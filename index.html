@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carousel Slide Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  :root{
+    --ink:#15131a;
+    --ink-2:#1e1b24;
+    --cream:#f3ede4;
+    --rose:#c1667a;
+    --rose-soft:#e8b9c4;
+    --gold:#c9a66b;
+    --fog:#9b96a3;
+    --hair:rgba(243,237,228,0.14);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Manrope',sans-serif;
+    background:#0b0a0e;
+    color:var(--cream);
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:880px;
+    margin:0 auto;
+    padding:48px 24px 96px;
+  }
+  header{margin-bottom:32px;}
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--rose-soft);
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:clamp(28px,4vw,40px);
+    margin:0 0 10px;
+    letter-spacing:-0.01em;
+  }
+  p.sub{color:var(--fog);margin:0;font-size:15px;line-height:1.6;max-width:60ch;}
+
+  .panel{
+    background:var(--ink-2);
+    border:1px solid var(--hair);
+    border-radius:16px;
+    padding:24px;
+    margin-top:28px;
+  }
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.03em;
+    color:var(--fog);
+    margin-bottom:8px;
+  }
+  textarea, input[type=text]{
+    width:100%;
+    background:#0f0d13;
+    border:1px solid var(--hair);
+    color:var(--cream);
+    border-radius:10px;
+    padding:14px;
+    font-family:'Manrope',sans-serif;
+    font-size:14.5px;
+    line-height:1.6;
+    resize:vertical;
+  }
+  textarea{min-height:200px;}
+  .row{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;}
+  .row > div{flex:1;min-width:220px;}
+  .placeholder-note{
+    font-size:12.5px;
+    color:var(--fog);
+    margin-top:8px;
+    line-height:1.5;
+  }
+  .btn{
+    appearance:none;
+    border:none;
+    cursor:pointer;
+    font-family:'Manrope',sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    padding:13px 22px;
+    border-radius:999px;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--rose),#a8536a);
+    color:#fff;
+  }
+  .btn-primary:hover{opacity:.92;}
+  .btn-ghost{
+    background:transparent;
+    color:var(--cream);
+    border:1px solid var(--hair);
+  }
+  .btn-ghost:hover{border-color:var(--rose-soft);}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;}
+  .actions{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+  .status{font-size:13px;color:var(--fog);}
+
+  #error{
+    display:none;
+    background:rgba(193,102,122,0.14);
+    border:1px solid var(--rose);
+    color:var(--rose-soft);
+    padding:12px 16px;
+    border-radius:10px;
+    font-size:13.5px;
+    margin-top:16px;
+  }
+
+  .theme-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+    gap:12px;
+    margin-top:10px;
+  }
+  .theme-swatch{
+    cursor:pointer;
+    border:2px solid transparent;
+    border-radius:12px;
+    padding:8px;
+    background:#0f0d13;
+    text-align:left;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .theme-swatch:hover{transform:translateY(-2px);}
+  .theme-swatch.selected{border-color:var(--rose-soft);}
+  .theme-swatch .chip{
+    width:100%;
+    height:46px;
+    border-radius:8px;
+    margin-bottom:8px;
+  }
+  .theme-swatch .name{
+    font-size:12px;
+    font-weight:700;
+    color:var(--cream);
+  }
+
+  .preview-section{margin-top:40px;}
+  .preview-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+    gap:20px;
+    margin-top:20px;
+  }
+  .preview-card{
+    background:var(--ink-2);
+    border:1px solid var(--hair);
+    border-radius:14px;
+    padding:14px;
+    text-align:center;
+  }
+  .preview-card .thumb-frame{
+    width:100%;
+    aspect-ratio:1080/1350;
+    border-radius:8px;
+    overflow:hidden;
+    margin-bottom:10px;
+    border:1px solid var(--hair);
+  }
+  .preview-card .thumb-frame > div{
+    transform-origin:top left;
+  }
+  .preview-card .dl-single{
+    width:100%;
+    font-size:12.5px;
+    padding:8px 10px;
+  }
+
+  /* ---- Slide template (rendered at real 1080x1350, scaled for preview) ---- */
+  .slide{
+    width:1080px;
+    height:1350px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:88px 84px 72px;
+    font-family:'Manrope',sans-serif;
+    color:var(--cream);
+    overflow:hidden;
+  }
+  .slide-top{display:flex;align-items:center;justify-content:space-between;}
+  .slide-handle{
+    font-size:22px;
+    color:var(--fog);
+    font-weight:600;
+  }
+  .slide-mark{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-size:120px;
+    line-height:1;
+    color:rgba(243,237,228,0.14);
+    position:absolute;
+    top:180px;
+    left:80px;
+    user-select:none;
+  }
+  .slide-body{
+    position:relative;
+    z-index:2;
+    flex:1;
+    display:flex;
+    align-items:center;
+  }
+  .slide-text{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    letter-spacing:-0.01em;
+  }
+  .tone-hook .slide-text{
+    font-size:76px;
+    line-height:1.12;
+  }
+  .tone-body .slide-text{
+    font-size:58px;
+    line-height:1.28;
+  }
+  .tone-cta .slide-text{
+    font-size:60px;
+    line-height:1.24;
+    font-weight:600;
+  }
+  .cta-box{
+    margin-top:36px;
+    display:inline-flex;
+    align-items:center;
+    gap:14px;
+    padding:20px 30px;
+    border:2px solid var(--gold);
+    border-radius:14px;
+    font-family:'Manrope',sans-serif;
+    font-weight:800;
+    font-size:28px;
+    color:var(--gold);
+  }
+  .slide-bottom{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .dots{display:flex;gap:12px;}
+  .dot{
+    width:12px;height:12px;border-radius:50%;
+    background:rgba(243,237,228,0.25);
+  }
+  .slide-index{
+    font-size:20px;
+    color:var(--fog);
+    font-weight:700;
+    letter-spacing:.05em;
+  }
+  .slide-watermark{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:32px;
+    text-align:center;
+    font-size:20px;
+    font-weight:700;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:rgba(243,237,228,0.45);
+    z-index:2;
+  }
+
+  footer{margin-top:60px;color:var(--fog);font-size:12.5px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Carousel Slide Maker</div>
+    <h1>5-Slide Text se Instagram Carousel Design</h1>
+    <p class="sub">Apna generated 5-slide text yahan paste karo — Hook se CTA tak, professional design me convert hoke seedha 5 downloadable images ban jayengi.</p>
+  </header>
+
+  <div class="panel">
+    <label for="handle">Instagram handle / brand tag (optional — har slide par chhota sa dikhega)</label>
+    <input type="text" id="handle" placeholder="@rishtalogic">
+
+    <div style="margin-top:20px;">
+      <label>Background style chuno</label>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <label for="carouselText">Carousel text paste karo</label>
+      <textarea id="carouselText" placeholder="Slide 1 (Hook): ...
+Slide 2 (Setup): ...
+Slide 3 (Insight 1): ...
+Slide 4 (Insight 2): ...
+Slide 5 (CTA): ...
+
+Caption suggestion: ... (yeh line ignore ho jayegi)"></textarea>
+      <div class="placeholder-note">Format: "Slide 1 (Hook): text" jaisa aapke prompt se output aata hai. Labels (Hook/Setup/etc.) na bhi hon, sirf "Slide 1: text" bhi chalega.</div>
+    </div>
+
+    <div id="error"></div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="generateBtn">Preview banao</button>
+      <button class="btn btn-ghost" id="downloadAllBtn" disabled>Sab 5 images ZIP me download karo</button>
+      <span class="status" id="statusText"></span>
+    </div>
+  </div>
+
+  <div class="preview-section" id="previewSection" style="display:none;">
+    <div class="eyebrow">Preview</div>
+    <div class="preview-grid" id="previewGrid"></div>
+  </div>
+
+  <div id="renderHost" style="position:fixed;top:-99999px;left:-99999px;"></div>
+
+  <footer>GitHub Pages par host karne ke liye is file ko <code>index.html</code> naam se apni repo me daal do aur Pages enable karo.</footer>
+</div>
+
+<script>
+const TONES = ['tone-hook','tone-body','tone-body','tone-body','tone-cta'];
+
+const THEMES = [
+  { id:'midnight-rose',  name:'Midnight Rose',   bg1:'#1a1620', bg2:'#0f0d13', accent:'#c1667a' },
+  { id:'charcoal-gold',  name:'Charcoal Gold',   bg1:'#1c1a16', bg2:'#0f0e0c', accent:'#c9a66b' },
+  { id:'deep-plum',      name:'Deep Plum',       bg1:'#241a2e', bg2:'#140e1a', accent:'#b98cd6' },
+  { id:'forest-noir',    name:'Forest Noir',     bg1:'#16211c', bg2:'#0d1512', accent:'#7fae8e' },
+  { id:'espresso-blush', name:'Espresso Blush',  bg1:'#2a1c1a', bg2:'#160f0e', accent:'#e0a08c' },
+  { id:'slate-blue',     name:'Slate Blue',      bg1:'#182028', bg2:'#0d1218', accent:'#7fa8c9' },
+  { id:'wine-cream',     name:'Wine & Cream',    bg1:'#2b141c', bg2:'#160a0e', accent:'#d9a5ab' },
+  { id:'ink-teal',       name:'Ink Teal',        bg1:'#12232a', bg2:'#0a1418', accent:'#6fbfb0' },
+];
+
+let selectedThemeId = THEMES[0].id;
+
+function hexToRgba(hex, alpha){
+  const h = hex.replace('#','');
+  const r = parseInt(h.substring(0,2),16);
+  const g = parseInt(h.substring(2,4),16);
+  const b = parseInt(h.substring(4,6),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function initThemePicker(){
+  const grid = document.getElementById('themeGrid');
+  grid.innerHTML = '';
+  THEMES.forEach(theme => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-swatch' + (theme.id === selectedThemeId ? ' selected' : '');
+    btn.dataset.themeId = theme.id;
+    btn.innerHTML = `
+      <div class="chip" style="background:linear-gradient(135deg, ${theme.bg1}, ${theme.bg2} 60%, ${theme.accent});"></div>
+      <div class="name">${theme.name}</div>
+    `;
+    btn.addEventListener('click', () => {
+      selectedThemeId = theme.id;
+      grid.querySelectorAll('.theme-swatch').forEach(s => s.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+    grid.appendChild(btn);
+  });
+}
+initThemePicker();
+
+function parseSlides(raw){
+  const lines = raw.split('\n');
+  const slides = [];
+  let current = null;
+  const slideStart = /^\s*slide\s*(\d)\s*(?:\(([^)]*)\))?\s*:\s*(.*)$/i;
+  const captionStart = /^\s*caption/i;
+
+  for(const line of lines){
+    const capMatch = captionStart.test(line);
+    const m = line.match(slideStart);
+    if(m){
+      if(current) slides.push(current);
+      current = { index: parseInt(m[1],10), label: (m[2]||'').trim(), text: m[3].trim() };
+    } else if(capMatch){
+      if(current) slides.push(current);
+      current = null;
+      break;
+    } else if(current && line.trim() !== ''){
+      current.text += (current.text ? ' ' : '') + line.trim();
+    }
+  }
+  if(current) slides.push(current);
+  slides.sort((a,b)=>a.index-b.index);
+  return slides.slice(0,5);
+}
+
+function buildSlideEl(slide, i, handle, theme){
+  const tone = TONES[i] || 'tone-body';
+  const el = document.createElement('div');
+  el.className = 'slide ' + tone;
+
+  const glow = hexToRgba(theme.accent, tone === 'tone-cta' ? 0.28 : 0.35);
+  if(tone === 'tone-hook'){
+    el.style.background = `radial-gradient(120% 90% at 85% 0%, ${glow}, transparent 60%), linear-gradient(160deg, ${theme.bg1} 0%, ${theme.bg2} 70%)`;
+  } else if(tone === 'tone-cta'){
+    el.style.background = `radial-gradient(130% 100% at 15% 100%, ${glow}, transparent 55%), linear-gradient(170deg, ${theme.bg1} 0%, ${theme.bg2} 100%)`;
+  } else {
+    el.style.background = `linear-gradient(170deg, ${theme.bg1} 0%, ${theme.bg2} 100%)`;
+  }
+
+  const ctaHTML = tone === 'tone-cta'
+    ? `<div class="cta-box" style="border-color:${theme.accent};color:${theme.accent};">→ Save &amp; Share</div>`
+    : '';
+
+  el.innerHTML = `
+    <div class="slide-top" style="justify-content:flex-end;">
+      <div class="slide-handle">${escapeHTML(handle || '')}</div>
+    </div>
+    <div class="slide-mark">${tone === 'tone-hook' ? '“' : (tone === 'tone-cta' ? '↷' : '—')}</div>
+    <div class="slide-body">
+      <div class="slide-text">${escapeHTML(slide.text)}${ctaHTML}</div>
+    </div>
+    <div class="slide-bottom">
+      <div class="dots">
+        ${[0,1,2,3,4].map(d => `<div class="dot" style="background:${d===i ? theme.accent : 'rgba(243,237,228,0.25)'}"></div>`).join('')}
+      </div>
+      <div class="slide-index">${String(i+1).padStart(2,'0')} / 05</div>
+    </div>
+    <div class="slide-watermark">RishtaLogic.Com</div>
+  `;
+  return el;
+}
+
+function escapeHTML(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+let renderedCanvases = [];
+
+async function renderAll(){
+  const raw = document.getElementById('carouselText').value;
+  const handle = document.getElementById('handle').value.trim();
+  const theme = THEMES.find(t => t.id === selectedThemeId) || THEMES[0];
+  const errorBox = document.getElementById('error');
+  const statusText = document.getElementById('statusText');
+  errorBox.style.display = 'none';
+
+  const slides = parseSlides(raw);
+  if(slides.length < 5){
+    errorBox.textContent = `Sirf ${slides.length} slide(s) detect hui. Format check karo — "Slide 1 (Hook): text" jaisa hona chahiye, total 5 slides ke saath.`;
+    errorBox.style.display = 'block';
+    return;
+  }
+
+  statusText.textContent = 'Images render ho rahi hain...';
+  document.getElementById('generateBtn').disabled = true;
+
+  const host = document.getElementById('renderHost');
+  host.innerHTML = '';
+  const previewGrid = document.getElementById('previewGrid');
+  previewGrid.innerHTML = '';
+  renderedCanvases = [];
+
+  for(let i=0;i<5;i++){
+    const slideEl = buildSlideEl(slides[i], i, handle, theme);
+    host.appendChild(slideEl);
+
+    const canvas = await html2canvas(slideEl, { width:1080, height:1350, scale:1, backgroundColor:null });
+    renderedCanvases.push(canvas);
+
+    const card = document.createElement('div');
+    card.className = 'preview-card';
+    const frame = document.createElement('div');
+    frame.className = 'thumb-frame';
+    const scaledWrap = document.createElement('div');
+    scaledWrap.style.width = '1080px';
+    scaledWrap.style.height = '1350px';
+    scaledWrap.style.transform = 'scale(0.185)';
+    scaledWrap.appendChild(canvas);
+    frame.appendChild(scaledWrap);
+    card.appendChild(frame);
+
+    const dlBtn = document.createElement('button');
+    dlBtn.className = 'btn btn-ghost dl-single';
+    dlBtn.textContent = `Slide ${i+1} download`;
+    dlBtn.onclick = () => downloadCanvas(canvas, `slide-${i+1}.png`);
+    card.appendChild(dlBtn);
+
+    previewGrid.appendChild(card);
+  }
+
+  document.getElementById('previewSection').style.display = 'block';
+  document.getElementById('downloadAllBtn').disabled = false;
+  document.getElementById('generateBtn').disabled = false;
+  statusText.textContent = '5 slides ready.';
+}
+
+function downloadCanvas(canvas, filename){
+  canvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+}
+
+async function downloadAllZip(){
+  if(renderedCanvases.length < 5) return;
+  const statusText = document.getElementById('statusText');
+  statusText.textContent = 'ZIP taiyaar ho raha hai...';
+  const zip = new JSZip();
+
+  for(let i=0;i<renderedCanvases.length;i++){
+    const blob = await new Promise(res => renderedCanvases[i].toBlob(res, 'image/png'));
+    zip.file(`slide-${i+1}.png`, blob);
+  }
+
+  const content = await zip.generateAsync({ type:'blob' });
+  const url = URL.createObjectURL(content);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'instagram-carousel.zip';
+  a.click();
+  URL.revokeObjectURL(url);
+  statusText.textContent = 'ZIP download ho gaya.';
+}
+
+document.getElementById('generateBtn').addEventListener('click', renderAll);
+document.getElementById('downloadAllBtn').addEventListener('click', downloadAllZip);
+</script>
+</body>
+</html>
