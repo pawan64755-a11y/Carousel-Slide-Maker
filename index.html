@@ -289,8 +289,8 @@
 <div class="wrap">
   <header>
     <div class="eyebrow">Carousel Slide Maker</div>
-    <h1>5-Slide Text se Instagram Carousel Design</h1>
-    <p class="sub">Apna generated 5-slide text yahan paste karo — Hook se CTA tak, professional design me convert hoke seedha 5 downloadable images ban jayengi.</p>
+    <h1>7-Slide Text se Instagram Carousel Design</h1>
+    <p class="sub">Apna generated 7-slide text yahan paste karo — Hook se CTA tak, professional design me convert hoke seedha 7 downloadable images ban jayengi.</p>
   </header>
 
   <div class="panel">
@@ -308,7 +308,9 @@
 Slide 2 (Setup): ...
 Slide 3 (Insight 1): ...
 Slide 4 (Insight 2): ...
-Slide 5 (CTA): ...
+Slide 5 (Insight 3): ...
+Slide 6 (Insight 4): ...
+Slide 7 (CTA): ...
 
 Caption suggestion: ... (yeh line ignore ho jayegi)"></textarea>
       <div class="placeholder-note">Format: "Slide 1 (Hook): text" jaisa aapke prompt se output aata hai. Labels (Hook/Setup/etc.) na bhi hon, sirf "Slide 1: text" bhi chalega.</div>
@@ -318,7 +320,7 @@ Caption suggestion: ... (yeh line ignore ho jayegi)"></textarea>
 
     <div class="actions">
       <button class="btn btn-primary" id="generateBtn">Preview banao</button>
-      <button class="btn btn-ghost" id="downloadAllBtn" disabled>Sab 5 images ZIP me download karo</button>
+      <button class="btn btn-ghost" id="downloadAllBtn" disabled>Sab 7 images ZIP me download karo</button>
       <span class="status" id="statusText"></span>
     </div>
   </div>
@@ -334,7 +336,7 @@ Caption suggestion: ... (yeh line ignore ho jayegi)"></textarea>
 </div>
 
 <script>
-const TONES = ['tone-hook','tone-body','tone-body','tone-body','tone-cta'];
+const TONES = ['tone-hook','tone-body','tone-body','tone-body','tone-body','tone-body','tone-cta'];
 
 const THEMES = [
   { id:'midnight-rose',  name:'Midnight Rose',   bg1:'#1a1620', bg2:'#0f0d13', accent:'#c1667a' },
@@ -402,7 +404,7 @@ function parseSlides(raw){
   }
   if(current) slides.push(current);
   slides.sort((a,b)=>a.index-b.index);
-  return slides.slice(0,5);
+  return slides.slice(0,7);
 }
 
 function buildSlideEl(slide, i, handle, theme){
@@ -433,9 +435,9 @@ function buildSlideEl(slide, i, handle, theme){
     </div>
     <div class="slide-bottom">
       <div class="dots">
-        ${[0,1,2,3,4].map(d => `<div class="dot" style="background:${d===i ? theme.accent : 'rgba(243,237,228,0.25)'}"></div>`).join('')}
+        ${[0,1,2,3,4,5,6].map(d => `<div class="dot" style="background:${d===i ? theme.accent : 'rgba(243,237,228,0.25)'}"></div>`).join('')}
       </div>
-      <div class="slide-index">${String(i+1).padStart(2,'0')} / 05</div>
+      <div class="slide-index">${String(i+1).padStart(2,'0')} / 07</div>
     </div>
     <div class="slide-watermark">RishtaLogic.Com</div>
   `;
@@ -459,8 +461,8 @@ async function renderAll(){
   errorBox.style.display = 'none';
 
   const slides = parseSlides(raw);
-  if(slides.length < 5){
-    errorBox.textContent = `Sirf ${slides.length} slide(s) detect hui. Format check karo — "Slide 1 (Hook): text" jaisa hona chahiye, total 5 slides ke saath.`;
+  if(slides.length < 7){
+    errorBox.textContent = `Sirf ${slides.length} slide(s) detect hui. Format check karo — "Slide 1 (Hook): text" jaisa hona chahiye, total 7 slides ke saath.`;
     errorBox.style.display = 'block';
     return;
   }
@@ -474,7 +476,7 @@ async function renderAll(){
   previewGrid.innerHTML = '';
   renderedCanvases = [];
 
-  for(let i=0;i<5;i++){
+  for(let i=0;i<7;i++){
     const slideEl = buildSlideEl(slides[i], i, handle, theme);
     host.appendChild(slideEl);
 
@@ -505,7 +507,7 @@ async function renderAll(){
   document.getElementById('previewSection').style.display = 'block';
   document.getElementById('downloadAllBtn').disabled = false;
   document.getElementById('generateBtn').disabled = false;
-  statusText.textContent = '5 slides ready.';
+  statusText.textContent = '7 slides ready.';
 }
 
 function downloadCanvas(canvas, filename){
@@ -520,7 +522,7 @@ function downloadCanvas(canvas, filename){
 }
 
 async function downloadAllZip(){
-  if(renderedCanvases.length < 5) return;
+  if(renderedCanvases.length < 7) return;
   const statusText = document.getElementById('statusText');
   statusText.textContent = 'ZIP taiyaar ho raha hai...';
   const zip = new JSZip();
